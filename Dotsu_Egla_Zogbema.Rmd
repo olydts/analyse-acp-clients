@@ -1,0 +1,710 @@
+PROJET client
+Etudiantes: 
+Olympe DOTSU
+Yahse ZOGBEMA
+Josiane EGLA
+
+
+```{r}
+c= read.table(file="clients.txt",header = TRUE)
+c
+```
+
+AGE : l'âge du client
+RELAT : Ancienneté de relation avec la banque en mois
+HAVEF : Montant total des avoirs épargne financière 
+ENDET : Taux d’endettement
+ROCNB : Nombre de paiements par carte bancaire le mois précédent l'enquête
+NTCAS : Nombre total de cartes
+SCORE : Un score donné par la banque permettant de classer les clients en 5 groupes.
+
+
+Faisons l'ACP (qui nous centre directement les données)
+```{r}
+library (FactoMineR)
+resultat=PCA(c[,1:6])
+
+```
+Calculons les valeurs propres et les pourcentages qui nous permettront de choisir nos axes.
+```{r}
+resultat$eig
+```
+
+
+En se basant sur le pourcentage par rapport à l'information totale on ne prend pas 1axe (car 23.8) ni 2axes(car 44.9) ni 3xes(car 62.54) mais 4axes (car 78.3)
+
+Donc globalement on va prendre 4axes.
+
+Maintenant trouvons les projections
+```{r}
+resultat$ind$coord[ , 1:4]
+```
+Calculons les cosinus carré des individus sur les 4 axes choisis
+```{r}
+resultat$ind$cos2[ ,1:4]
+```
+
+La somme des cosinus carré par ligne sur les 4axes
+```{r}
+som=rowSums(resultat$ind$cos2[ ,1:4])
+som
+```
+
+Filtre : pour voir ceux qui ne sont pas bien représentés
+```{r}
+unique (which(som<0.6))
+```
+Ces individus sont mal représentés.
+
+__________________________________________________________________________
+INTERPRETER LES AXES 
+
+
+On veut maintenant connaître les individus qui contribuent le plus à chaque axe, on affiche alors les contibutions de chaques individus par axes  
+```{r}
+resultat$ind$contrib
+```
+.
+.
+.
+.
+.
+.
+
+On souhaite identifier les individus qui présentent la plus grande contribution à l'axe 1.
+
+On trie les contributions des individus pour l'axe 1:
+```{r}
+
+sort(resultat$ind$contrib[,1])
+```
+On relève que les individus (223,120,59,212,237,46,24,2,125,193)contribuent le plus à l'axe 1.
+
+
+
+On souhaite maintenant identifier les variables qui présentent la plus grande contribution à l'axe 1.
+
+
+Notre étude comporte 6 variables quantitatives. Chaque variable doit contribuer à hauteur de ce pourcentage ou plus pour être prise en considération. 
+```{r}
+100/6
+```
+
+on regarde ainsi la contibution en  pourcentages des variables sur l'axe 1 
+
+```{r}
+resultat$var$contrib[,1]>16.66667
+```
+l'AGE (âge du client) et RELAT (Ancienneté de relation avec la banque en mois) sont les deux variables qui contribuent le plus sur l'axe 1.
+
+
+On compare ainsi les individus :
+
+a)Representation graphique
+```{r}
+plot(resultat,choix="ind",axes=c(1,2))
+
+```
+
+b)Representation quantitative.
+```{r}
+c[c(2,223,120,59,193,46,125,212,237,193),1:2]
+
+```
+On effectue ensuite une etude comparative avec la moyenne associé à la variable
+
+La moyenne de l'age :
+```{r}
+mAge=mean(c[,1])
+mAge
+```
+Les individus en question sont au-dessus de la moyenne en termes d'âge.
+
+La moyenne des RELAT( Ancienneté de relation avec la banque en mois)
+```{r}
+mRELAT=mean(c[,2])
+mRELAT
+```
+Ils sont également au-dessus de la moyenne en ce qui concerne l'ancienneté de leur relation avec la banque. (Ancienneté de relation avec la banque en mois).
+
+On remarque que ces individus se situent le plus souvent à droite lorsque l'on observe leurs positions sur l'axe 1.
+
+
+=>Les individus âgés et ayant une forte ancienneté avec la banque tendent à se regrouper du côté droit de l'axe 1.
+
+
+
+
+
+
+
+
+
+AXE 2:
+
+```{r}
+sort(resultat$ind$contrib[,2])
+```
+Pour la seconde colonne on relève les 10 individus qui contribuent le plus à l'axe 2 sont (21,37,15,58,62,231,90,25,197,10) 
+
+```{r}
+resultat$var$contrib[,2]>16.66667
+```
+ROCNB NTCAS sont donc les variables qui contibuent le pus à l'axe 2
+
+
+
+```{r}
+c[c(21,37,15,58,62,231,90,25,197,10),5:6]
+
+```
+
+```{r}
+plot(resultat,choix="ind",axes=c(1,2), select = c(21, 37, 15, 58, 62, 231, 90, 25, 197, 10))
+```
+
+MOYENNE DE ROCNB(Nombre de paiements par carte bancaire le mois précédent l'enquête)
+```{r}
+mROCNB=mean(c[,5])
+mROCNB
+```
+la moyenne de  ROCNB est de 5.012
+
+Les individus 231,25 ont un ROCNB faible . On observe que ces individus sont au dessus de l'axe mais restent  les plus proches de l'axe2 comparé au reste du groupe .Les  aux individus 21, 37, 15, 58, 62, 90, 197, 10 qui ont un ROCNB  plus élevé sont en effet plus eloigné de l'axe2. 
+
+
+MOYENNE NTCAS (Nombre total de cartes):
+```{r}
+mNTCAS=mean(c[,6])
+mNTCAS
+```
+La moyenne de NTCAS est de 1.252
+
+On note que l' individu 197 à un faible NTCAS.Cet individus  se trouvent en dessous de l'axe 2.Il se situe sur l'axe très à doite.
+A l'inverse les individus 21,37,15,58,62,231,90,25,10 ont un  NTCAS plus élevés. 
+Cependant certains des individus sont proches de l'individu 197. Le NTCAS n'a pas une incidence significative?
+
+
+=>L'axe 2 semble être influencé par le ROCNB, où des valeurs plus faibles de ROCNB sont au dessus de l'axe 2.
+Cependant, la variable NTCAS peut ne pas avoir une incidence significative sur l'axe 2.
+La position des individus sur l'axe 2 peut être davantage influencée par le ROCNB que par le NTCAS.
+
+
+
+AXE 3
+
+
+
+```{r}
+sort(resultat$ind$contrib[,3])
+```
+On relève que les individus (166,222,194,124,167,56,240,55,25,62)contribuent le plus à l'axe 3.
+
+on regarde ainsi la contibution en  pourcentages des variables sur l'axe 3
+
+```{r}
+resultat$var$contrib[,3]>16.66667
+```
+
+
+HAVEF est  donc la variable qui contibue le pus l'axe 3
+
+```{r}
+plot(resultat,choix="ind",axes=c(1,3), select = c(166,222,194,124,167,56,240,55,25,62))
+```
+
+MOYENNE DE HAVEF
+```{r}
+mHAVEF=mean(c[,3])
+mHAVEF
+```
+
+```{r}
+c[c(166,222,194,124,167,56,240,55,25,62),3]
+
+```
+
+Les individus 55,25,62 sont en dessous de la moyenne.On observe que ces individus sont au dessus de l'axe .proches  de l'axe
+Les individus 166,222,194,124,167,56,240 sont au dessus de la moyenne.On observe que ces individus sont au dessus de l'axe.
+
+Cependant on remarque que les individus ayant un HAVEF faible sont plus proche de l'axe3. Contrairement aux individus ayant un HAVEF élevé qui sont plus dispersé de l'axe.
+
+=>en conclusion: l'axe 3 semble être associé à la variable HAVEF.Les individus ayant un HAVEF faible tendent à être plus proches ou concentrés autour de l'axe 3.
+En revanche, les individus avec un HAVEF élevé sont plus dispersés par rapport à cet axe.
+.
+.
+.
+.
+.
+.
+AXE4
+```{r}
+sort(resultat$ind$contrib[,4])
+```
+On relève que les individus (46,59,197,179,96,248,147,10,166,106)contribuent le plus à l'axe 4.
+
+
+```{r}
+resultat$var$contrib[,4]>16.66667
+```
+L'axe 4 semble être associé à la variable ENDET(Taux d’endettement)
+
+```{r}
+c[c(46,59,197,179,96,248,147,10,166,106),4]
+
+```
+
+```{r}
+plot(resultat,choix="ind",axes=c(1,4), select = c(46,59,197,179,96,248,147,10,166,106))
+```
+
+
+MOYENNE DE ENDET(Taux d’endettement)
+
+```{r}
+mENDET=mean(c[,4])
+mENDET
+```
+
+```{r}
+c[c(46,59,197,179,96,248,147,10,166,106),3:4]
+
+```
+On remarque que les individus 46,59,197,179,96,248,147,10,106 ont un ENDET élevé(au dessus de la moyenne).On observe qu'ils se situent en dessous de l'axe 4.A l'inverse l'individu ayant un faible  ENDET est au dessus de l'axe4.
+
+=> L'axe 4 semble être influencé par le taux d'endettement (ENDET).
+Les individus situés en dessous de l'axe 4 ont tendance à avoir des taux d'endettement plus élevés.
+L'individu au-dessus de l'axe 4, avec un faible ENDET, se distingue des autres par son niveau d'endettement inférieur.
+
+_____________________________________________________________________________________________________________________________________________________________________________
+                    GROUPEMENT/CLASSIFICATION
+
+Afin de réaliser une classification des clients nous allons dans un premier temps calcluer les distances entre les individus.
+```{
+donnees= read.table(file="clients.txt",header = TRUE)
+donnees
+```
+On centre les données (en enlevant score qui ne sont pas des données quantitatives )
+```{r}
+data=c[,1:6]
+donnees=scale(data, center = TRUE, scale = FALSE)
+donnees
+```
+
+distance entre les individus 
+```{r}
+d=dist(donnees)
+d
+```
+
+distance entre les classes initiales 
+```{r}
+d^2/2
+```
+classifications avec la fonction
+```{r}
+h=hclust(d^2/2,method="ward.D")
+h
+```
+Inertie Intra class
+```{r}
+h$height
+
+```
+
+
+Graphique distance de ward
+```{r}
+inertie = sort(h$height, decreasing = TRUE)
+plot(inertie[1:245], type = "s", xlab = "Nombre de classes", ylab = "Inertie")
+```
+On observe ainsi de 2 parties.La courbe est d'abord fortement décroissante puis relativement plate. Il y a un coude entre ces 2 parties.
+Nous pouvons ainsi déduire que le nombre de groupe est compris entre 2 et 6.
+
+
+
+On fait maintenant le dendogram
+
+```{r}
+plot(h,hang=-1)
+
+```
+Le dendrograme (illsutre l'arrangement des groupes)montre une forte hauteur au dernier niveau(6eme),hors elle marque la presence d'une forte dissmimilarité entre les groupes fusionnés. Si nous suivons le même procédé nous remarquons une dissimilaritée importante au 5 ème niveau . Nous savons maintenant que le nombre de groupes est plus petit que 5.
+
+On choisit mainetant un nombre de 4 groupe :
+
+```{r}
+classement = cutree(h,k=4)
+classement
+
+```
+
+```{r}
+
+```
+
+
+```{r}
+resultats <- data.frame(Individu = 1:length(classement), Groupe = classement)
+groupe_1 <- resultats[resultats$Groupe == 1, ]
+groupe_2 <- resultats[resultats$Groupe == 2, ]
+groupe_3 <- resultats[resultats$Groupe == 3, ]
+groupe_4 <- resultats[resultats$Groupe == 4, ]
+groupe_1 
+groupe_2 
+groupe_3 
+groupe_4 
+
+```
+
+
+CARACTERISATION DES GROUPES 
+
+
+```{r}
+c[groupe_1$Individu, 1:6]
+```
+COMPORTEMENT MOYEN DU GROUPE 1 
+
+Age
+
+
+
+```{r}
+mean(groupe_1$Individu>mAge)*100
+```
+La majorité du groupe 1 à plus 44 ans 
+
+RELAT( Ancienneté de relation avec la banque en mois)
+```{r}
+mean(groupe_1$Individu<mRELAT)*100
+```
+La majorité des individus du groupe 1 ont une relation longue avec la banque
+
+HAVEF
+```{r}
+
+mean(groupe_1$Individu<mHAVEF)*100
+```
+La majorité des individus du groupe 1 ont un faible montant total des avoirs épargne financière 
+
+ENDET
+
+```{r}
+
+mean(groupe_1$Individu>mENDET)*100
+```
+La majorité des individus du groupe 1 ont un fort taux d’endettement
+
+
+```{r}
+
+mean(groupe_1$Individu>mROCNB)*100
+```
+La majorité des individus du groupe 1 ont un nombre élevé de paiements par carte bancaire le mois précédent l'enquête
+
+
+```{r}
+
+mean(groupe_1$Individu>mNTCAS)*100
+```
+La majorité des individus du groupe 1 ont un nombre élevé total de cartes.
+
+
+=>
+Âge :
+Une prédominance d'individus ayant dépassé l'âge de 44 ans.
+
+Ancienneté Bancaire :
+Une majorité des membres entretient une relation de longue date avec la banque.
+
+Épargne Financière :
+La plupart affiche des niveaux modérés dans le montant total des avoirs en épargne financière.
+
+Endettement :
+Une tendance marquée vers un fort taux d'endettement.
+
+Utilisation de Cartes Bancaires :
+Un nombre substantiel d'individus ayant effectué un nombre significatif de paiements par carte bancaire dans le mois précédant l'enquête.
+
+Portefeuille de Cartes :
+Une majorité possède un nombre élevé total de cartes.
+
+COMPORTEMENT MOYEN DU GROUPE 2
+
+Age
+
+```{r}
+mean(groupe_2$Individu>mAge)*100
+```
+La majorité du groupe 2 à plus 44 ans 
+
+RELAT( Ancienneté de relation avec la banque en mois)
+```{r}
+mean(groupe_2$Individu<mRELAT)*100
+```
+La majorité du groupe 2 n'as pas une relation longue avec la banque en mois
+
+
+HAVEF
+```{r}
+
+mean(groupe_2$Individu<mHAVEF)*100
+```
+La majorité des individus du groupe 2 ont un faible montant total des avoirs épargne financière 
+ENDET
+
+```{r}
+
+mean(groupe_2$Individu>mENDET)*100
+```
+Le groupe 2 à un fort taux d’endettement
+
+
+```{r}
+
+mean(groupe_2$Individu>mROCNB)*100
+```
+Le groupe 2 à ont un nombre élevé de paiements par carte bancaire le mois précédent l'enquête
+
+
+```{r}
+
+mean(groupe_2$Individu>mNTCAS)*100
+```
+Le groupe 2 ont un nombre total de cartes élevé.
+
+=>Âge :
+
+Prédominance d'individus âgés de plus de 44 ans.
+Ancienneté Bancaire :
+
+La majorité des membres du Groupe 2 ne maintient pas une relation de longue date avec la banque, mesurée en mois.
+Épargne Financière :
+
+Une tendance marquée vers des montants relativement faibles dans le total des avoirs en épargne financière.
+Endettement :
+
+Le Groupe 2 affiche un niveau significatif de taux d'endettement.
+Utilisation de Cartes Bancaires :
+
+Nombre élevé d'individus dans le Groupe 2 effectuant un nombre important de paiements par carte bancaire dans le mois précédent l'enquête.
+Portefeuille de Cartes :
+
+Le Groupe 2 détient un nombre total élevé de cartes.
+En résumé, le Groupe 2 est principalement composé d'individus plus âgés, mais moins liés à leur banque en termes d'ancienneté. Leurs habitudes financières se caractérisent par des niveaux d'épargne modérés, un endettement notable et une préférence marquée pour les transactions par carte bancaire.
+
+
+
+COMPORTEMENT MOYEN DU GROUPE 3
+
+Age
+
+```{r}
+mean(groupe_3$Individu>mAge)*100
+```
+Les individus du groupe ont tous un age supérieur à la moyenne 
+
+RELAT( Ancienneté de relation avec la banque en mois)
+```{r}
+mean(groupe_3$Individu>mRELAT)*100
+```
+La moitié des individus a une ancienneté en mois supérieur à la moyenne 
+
+HAVEF
+```{r}
+
+mean(groupe_3$Individu>mHAVEF)*100
+```
+Aucun n'individu du groupe 3 n'a un montant total des avoirs épargne financière supérieur à la moyenne 
+
+ENDET
+
+```{r}
+
+mean(groupe_3$Individu>mENDET)*100
+```
+Tous les individus du groupe 3 ont un taux d'enttement supérieur à la moyenne 
+
+```{r}
+
+mean(groupe_3$Individu>mROCNB)*100
+```
+Tous les individus du groupe 3 ont un nombre de paiement par carte bancaire le mois précédent supérieur à la moyenne 
+```{r}
+
+mean(groupe_3$Individu>mNTCAS)*100
+```
+Tous les individus du groupe3 ont un nombre total de cartes supérieur à la moyenne.
+
+=>
+Âge :
+Tous les individus du Groupe 3 sont plus âgés que la moyenne.
+
+Ancienneté Bancaire :
+La moitié des membres du Groupe 3 ont une ancienneté en mois supérieure à la moyenne.
+
+Épargne Financière :
+Aucun individu du Groupe 3 ne présente un montant total des avoirs en épargne financière supérieur à la moyenne.
+
+Endettement :
+Tous les individus du Groupe 3 ont un taux d'endettement supérieur à la moyenne.
+
+Utilisation de Cartes Bancaires :
+Tous les individus du Groupe 3 ont un nombre de paiements par carte bancaire le mois précédent supérieur à la moyenne.
+
+Portefeuille de Cartes :
+Tous les individus du Groupe 3 détiennent un nombre total de cartes supérieur à la moyenne.
+
+En synthèse, le Groupe 3 se distingue par des membres plus âgés, une longévité bancaire élevée, mais également par des niveaux élevés d'endettement et une préférence marquée pour les transactions par carte bancaire, illustrant des comportements financiers distincts.
+
+
+
+
+
+
+
+
+
+COMPORTEMENT MOYEN DU GROUPE 4 
+
+Age
+
+```{r}
+mean(groupe_4$Individu>mAge)*100
+```
+Tous les individus du groupe4 ont tous un age supérieur à la moyenne
+
+RELAT( Ancienneté de relation avec la banque en mois)
+```{r}
+mean(groupe_4$Individu>mRELAT)*100
+```
+Tous les  individus du groupe 4 a une ancienneté en mois supérieur à la moyenne 
+
+HAVEF
+```{r}
+
+mean(groupe_4$Individu>mHAVEF)*100
+```
+Aucun n'individu du groupe 4 n'a un montant total des avoirs épargne financière supérieur à la moyenne
+
+ENDET
+
+```{r}
+
+mean(groupe_4$Individu>mENDET)*100
+```
+Tous les individus du groupe 4 ont un taux d'enttement supérieur à la moyenne 
+
+```{r}
+
+mean(groupe_4$Individu>mROCNB)*100
+```
+Tous les individus du groupe 4 ont un nombre de paiement par carte bancaire le mois précédent supérieur à la moyenne
+```{r}
+
+mean(groupe_4$Individu>mNTCAS)*100
+```
+Tous les individus du groupe4 ont un nombre total de cartes supérieur à la moyenne.
+
+
+=>Tous les individus du groupe 4 présentent des caractéristiques distinctes par rapport à la moyenne de l'ensemble des individus :
+
+Âge : Ils ont tous un âge supérieur à la moyenne (44 ans).
+
+Ancienneté en mois : Chaque individu du groupe 4 a une ancienneté en mois importante.
+
+Montant total des avoirs épargne financière : Tous les individus du groupe 4 ont  un faible montant total d'avoirs épargne financière.
+Taux d'endettement : Tous les individus du groupe 4 ont un taux d'endettement important.
+Nombre de paiements par carte bancaire : Ils ont tous un nombre important  de paiements par carte bancaire le mois précédent.
+Nombre total de cartes : Chaque individu du groupe 4 possède un nombre total de cartes important .
+
+En résumé, le groupe 4 se distingue par des caractéristiques associées à des niveaux élevés d'ancienneté, d'endettement, d'utilisation de cartes bancaires, et à une absence de montant élevé dans les avoirs épargne financière.
+
+
+
+VARIANCES DES GROUPES
+la comparaison des variances permet d'évaluer la cohérence interne des groupes formés lors du classement, d'identifier les groupes homogènes et hétérogènes, et d'orienter l'interprétation des différences entre les groupes.
+
+(2= indice de marge dans le contexte de la fonction apply)
+
+```{r}
+variance_groupe_1 <- apply(data[groupe_1$Individu, ], 2, var)
+variance_groupe_2 <- apply(data[groupe_2$Individu, ], 2, var)
+variance_groupe_3 <- apply(data[groupe_3$Individu, ], 2, var)
+variance_groupe_4 <- apply(data[groupe_4$Individu, ], 2, var)
+variance_groupe_1
+variance_groupe_2
+variance_groupe_3
+variance_groupe_4
+```
+Groupe 1:Variables avec des variances assez élevées, suggérant une certaine hétérogénéité au sein du groupe.
+
+Groupe 2: Variables avec des variances assez élevées, indiquant également une certaine hétérogénéité.
+
+Groupe 3: Variables avec des variances relativement élevées, suggérant une certaine hétérogénéité.
+
+Groupe 4: Variables avec des variances relativement faibles, indiquant une homogénéité relative.
+
+EFFECTIFS PAR GROUPES 
+
+Le groupe 1 a 237 indvidus 
+Le groupe 2 a 8 indvidus
+Le groupe 3 a 2 indvidus
+Le groupe 4 a 3 indvidus
+
+CONCLUSION GLOBALE 
+
+
+Groupe 1:
+
+Description: Le groupe 1 compte 237 individus.
+Caractéristiques principales:
+  Âge: Prédominance d'individus dépassant l'âge de 44 ans.
+  Ancienneté Bancaire: Majorité avec une relation de longue date avec la banque.
+  Épargne Financière: Niveaux modérés dans le montant total des avoirs en épargne financière.
+  Endettement: Tendance marquée vers un fort taux d'endettement.
+  Utilisation de Cartes Bancaires: Nombre significatif de paiements par carte bancaire.
+  Portefeuille de Cartes: Majorité avec un nombre élevé total de cartes.
+Conclusion: Hétérogénéité au sein du groupe avec des variances assez élevées.
+
+Groupe 2:
+
+Description: Le groupe 2 compte 8 individus.
+Caractéristiques principales:
+  Âge: Prédominance d'individus âgés de plus de 44 ans.
+  Ancienneté Bancaire: Majorité n'entretenant pas une relation de longue date avec la banque.
+  Épargne Financière: Tendance marquée vers des montants relativement faibles.
+  Endettement: Groupe avec un niveau significatif de taux d'endettement.
+  Utilisation de Cartes Bancaires: Nombre élevé d'individus effectuant un nombre important de paiements par carte.
+  Portefeuille de Cartes: Groupe avec un nombre total élevé de cartes.
+Conclusion: Hétérogénéité au sein du groupe avec des variances assez élevées.
+
+Groupe 3:
+
+Description: Le groupe 3 compte 2 individus.
+Caractéristiques principales:
+  Âge: Tous les individus sont plus âgés que la moyenne.
+  Ancienneté Bancaire: La moitié a une ancienneté en mois supérieure à la moyenne.
+  Épargne Financière: Aucun n'a un montant total d'avoirs en épargne financière supérieur à la moyenne.
+  Endettement: Tous ont un taux d'endettement supérieur à la moyenne.
+  Utilisation de Cartes Bancaires: Tous ont un nombre de paiements par carte bancaire le mois précédent supérieur à la moyenne.
+  Portefeuille de Cartes: Tous ont un nombre total de cartes supérieur à la moyenne.
+Conclusion: Hétérogénéité au sein du groupe avec des variances relativement élevées.
+
+Groupe 4:
+
+Description: Le groupe 4 compte 3 individus.
+Caractéristiques principales:
+  Âge: Tous ont un âge supérieur à la moyenne (44 ans).
+  Ancienneté en mois: Chaque individu a une ancienneté en mois importante.
+  Épargne Financière: Tous ont un faible montant total d'avoirs en épargne financière.
+  Endettement: Tous ont un taux d'endettement important.
+  Utilisation de Cartes Bancaires: Tous ont un nombre important de paiements par carte bancaire le mois précédent.
+  Portefeuille de Cartes: Chaque individu possède un nombre total de cartes important.
+Conclusion: Homogénéité relative au sein du groupe avec des variances relativement faibles.
+
+
+
+
+
